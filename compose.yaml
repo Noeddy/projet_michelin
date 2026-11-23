@@ -22,3 +22,22 @@ services:
 
 
 
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"   # Port MQTT standard
+      - "9001:9001"   # Port WebSockets (optionnel)
+    volumes:
+      - ./mosquitto/config:/config
+      - ./mosquitto/data:/data
+      - ./mosquitto/log:/log
+    #healthcheck:
+    #  test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+    #  interval: 10s
+    #  timeout: 5s
+    #  retries: 5
+
+
+
