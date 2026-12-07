@@ -35,15 +35,6 @@ services:
       - source: grafana_mariadb
         target: /etc/grafana/provisioning/datasources/mariadb.yaml
 
-volumes:
-  grafana_data:
-
-configs:
-  grafana_mariadb:
-    file: ./grafana/mariadb.yaml
-
-
-
   mosquitto:
     image: eclipse-mosquitto:latest
     container_name: mosquitto
@@ -52,14 +43,20 @@ configs:
       - "1883:1883"   # Port MQTT standard
       - "9001:9001"   # Port WebSockets (optionnel)
     volumes:
-      - ./mosquitto/config:/config
-      - ./mosquitto/data:/data
-      - ./mosquitto/log:/log
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
     #healthcheck:
     #  test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
     #  interval: 10s
     #  timeout: 5s
     #  retries: 5
 
+volumes:
+  grafana_data:
+
+configs:
+  grafana_mariadb:
+    file: ./grafana/mariadb.yaml
 
 
