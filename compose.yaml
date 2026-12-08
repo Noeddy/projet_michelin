@@ -20,7 +20,22 @@ services:
       timeout: 5s
       retries: 5
 
-
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/michelin.yaml:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GRAFANA_DB_NAME: ${DB_NAME}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-}
+    configs:
+      - source: grafana_mariadb
+        target: /etc/grafana/provisioning/datasources/mariadb.yaml
 
   mosquitto:
     image: eclipse-mosquitto:latest
@@ -39,5 +54,11 @@ services:
     #  timeout: 5s
     #  retries: 5
 
+volumes:
+  grafana_data:
+
+configs:
+  grafana_mariadb:
+    file: ./grafana/mariadb.yaml
 
 

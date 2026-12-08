@@ -1,0 +1,14 @@
+apiVersion: 1
+
+datasources:
+  - name: Michelin MariaDB
+    uid: michelin-mariadb
+    type: mysql
+    access: proxy
+    url: mariadb:3306
+    user: grafana_reader
+    isDefault: true
+    jsonData:
+      database: $GRAFANA_DB_NAME
+    secureJsonData:
+      password: $GRAFANA_DB_PASSWORD
