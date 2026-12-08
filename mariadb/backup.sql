@@ -1,127 +1,155 @@
-/*M!999999\- enable the sandbox mode */ 
--- MariaDB dump 10.20-13.1.2-MariaDB, for debian-linux-gnu (aarch64)
---
--- Host: localhost    Database: enrouleur_michelin
--- ------------------------------------------------------
--- Server version	13.1.2-MariaDB-ubu2604
-
-SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT;
-SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS;
-SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION;
-SET NAMES utf8mb4;
-SET @OLD_TIME_ZONE=@@TIME_ZONE;
-SET TIME_ZONE='+00:00';
-SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
-SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
-SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
-/*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
-
---
--- Current Database: `enrouleur_michelin`
---
-
-CREATE DATABASE IF NOT EXISTS `enrouleur_michelin` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci;
+-- Projet Michelin - INSA Lyon
+-- MariaDB : structure et initialisation des tables MQTT
+-- La base doit deja exister. Les anciennes tables sont conservees.
+-- Executer sur les nouvelles tables vides (initialisation unique).
 
 USE `enrouleur_michelin`;
+SET NAMES utf8mb4;
+SET @OLD_TIME_ZONE = @@TIME_ZONE;
+SET TIME_ZONE = '+00:00';
 
---
--- Table structure for table `Capteurs`
---
+-- =====================================================
+-- TABLE : Noeuds
+-- =====================================================
+CREATE TABLE IF NOT EXISTS `Noeuds` (
+    `Id` INT NOT NULL AUTO_INCREMENT,
+    `Id_parent` INT DEFAULT NULL,
+    `nom` VARCHAR(100) NOT NULL,
+    PRIMARY KEY (`Id`),
+    CONSTRAINT `Noeuds_Parent_FK`
+        FOREIGN KEY (`Id_parent`) REFERENCES `Noeuds` (`Id`)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-DROP TABLE IF EXISTS `Capteurs`;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8mb4;
-CREATE TABLE `Capteurs` (
-  `Id` int(11) NOT NULL AUTO_INCREMENT,
-  `Id_entree` int(11) DEFAULT NULL,
-  `nom` varchar(20) DEFAULT NULL,
-  `unite` varchar(10) DEFAULT NULL,
-  PRIMARY KEY (`Id`),
-  KEY `Capteurs_Entrees_FK` (`Id_entree`),
-  CONSTRAINT `Capteurs_Entrees_FK` FOREIGN KEY (`Id_entree`) REFERENCES `Entrees` (`Id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-SET character_set_client = @saved_cs_client;
+-- =====================================================
+-- TABLE : Variables
+-- =====================================================
+CREATE TABLE IF NOT EXISTS `Variables` (
+    `Id` INT NOT NULL AUTO_INCREMENT,
+    `Id_noeud` INT NOT NULL,
+    `nom` VARCHAR(100) NOT NULL,
+    `unite` VARCHAR(20) DEFAULT NULL,
+    `topic_mqtt` VARCHAR(512) COLLATE utf8mb4_bin NOT NULL,
+    `categorie` VARCHAR(30) NOT NULL,
+    `type_donnee` VARCHAR(20) NOT NULL,
+    PRIMARY KEY (`Id`),
+    UNIQUE KEY `Variables_Topic_UK` (`topic_mqtt`),
+    CONSTRAINT `Variables_Noeuds_FK`
+        FOREIGN KEY (`Id_noeud`) REFERENCES `Noeuds` (`Id`)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
---
--- Dumping data for table `Capteurs`
---
+-- =====================================================
+-- TABLE : Historique
+-- =====================================================
+CREATE TABLE IF NOT EXISTS `Historique` (
+    `Id` BIGINT NOT NULL AUTO_INCREMENT,
+    `Id_variable` INT NOT NULL,
+    `timestamp` TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `valeur` JSON NOT NULL,
+    PRIMARY KEY (`Id`),
+    INDEX `Historique_Variable_Timestamp_IDX` (`Id_variable`, `timestamp`),
+    CONSTRAINT `Historique_Variables_FK`
+        FOREIGN KEY (`Id_variable`) REFERENCES `Variables` (`Id`)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-LOCK TABLES `Capteurs` WRITE;
-ALTER TABLE `Capteurs` DISABLE KEYS;
-INSERT INTO `Capteurs` VALUES
-(1,2,'capteur vitesse 1','tr/min');
-ALTER TABLE `Capteurs` ENABLE KEYS;
-UNLOCK TABLES;
+-- =====================================================
+-- INITIALISATION : Noeuds (21 noeuds)
+-- =====================================================
+START TRANSACTION;
+INSERT INTO `Noeuds` (`Id`, `Id_parent`, `nom`) VALUES
+    (1, NULL, 'banc_01'),
+    (2, 1, 'entrees_physiques'),
+    (3, 1, 'entrees_ihm'),
+    (4, 3, 'commandes_generales'),
+    (5, 3, 'produit'),
+    (6, 3, 'mode_auto'),
+    (7, 3, 'mode_manu'),
+    (8, 7, 'moteur_1'),
+    (9, 7, 'moteur_2'),
+    (10, 1, 'moteur_1'),
+    (11, 10, 'mesures'),
+    (12, 10, 'consignes'),
+    (13, 1, 'moteur_2'),
+    (14, 13, 'mesures'),
+    (15, 13, 'consignes'),
+    (16, 1, 'capteur_dist_1'),
+    (17, 16, 'mesures'),
+    (18, 1, 'capteur_dist_2'),
+    (19, 18, 'mesures'),
+    (20, 1, 'tensiometre'),
+    (21, 20, 'mesures');
+
+-- =====================================================
+-- INITIALISATION : Variables (33 variables)
+-- Types et unites a valider avec les donnees sources.
+-- Le nom vitesse_auto_mot_ est conserve tel que fourni.
+-- =====================================================
+SET @prefix = 'insa/lyon/ge_isip/banc_01/';
+
+INSERT INTO `Variables`
+    (`Id_noeud`, `nom`, `unite`, `topic_mqtt`, `categorie`, `type_donnee`)
+VALUES
+    -- Etat machine
+    (1, 'etat_machine', NULL, CONCAT(@prefix, 'etat_machine'), 'etat', 'STRING'),
+
+    -- Entrees physiques
+    (2, 'btn_on', NULL, CONCAT(@prefix, 'entrees_physiques/btn_on'), 'entree', 'BOOL'),
+    (2, 'btn_off', NULL, CONCAT(@prefix, 'entrees_physiques/btn_off'), 'entree', 'BOOL'),
+    (2, 'btn_au', NULL, CONCAT(@prefix, 'entrees_physiques/btn_au'), 'entree', 'BOOL'),
+    (2, 'btn_acq', NULL, CONCAT(@prefix, 'entrees_physiques/btn_acq'), 'entree', 'BOOL'),
+    (2, 'auto_manu', NULL, CONCAT(@prefix, 'entrees_physiques/auto_manu'), 'entree', 'BOOL'),
+    (2, 'porte_ouverte_1', NULL, CONCAT(@prefix, 'entrees_physiques/porte_ouverte_1'), 'entree', 'BOOL'),
+    (2, 'porte_ouverte_2', NULL, CONCAT(@prefix, 'entrees_physiques/porte_ouverte_2'), 'entree', 'BOOL'),
+    (2, 'pedale', NULL, CONCAT(@prefix, 'entrees_physiques/pedale'), 'entree', 'BOOL'),
+
+    -- IHM : commandes generales
+    (4, 'auto_manu', NULL, CONCAT(@prefix, 'entrees_ihm/commandes_generales/auto_manu'), 'commande', 'BOOL'),
+    (4, 'btn_au_ihm', NULL, CONCAT(@prefix, 'entrees_ihm/commandes_generales/btn_au_ihm'), 'commande', 'BOOL'),
+    (4, 'btn_acq_ihm', NULL, CONCAT(@prefix, 'entrees_ihm/commandes_generales/btn_acq_ihm'), 'commande', 'BOOL'),
+    (4, 'btn_on_ihm', NULL, CONCAT(@prefix, 'entrees_ihm/commandes_generales/btn_on_ihm'), 'commande', 'BOOL'),
+    (4, 'btn_off_ihm', NULL, CONCAT(@prefix, 'entrees_ihm/commandes_generales/btn_off_ihm'), 'commande', 'BOOL'),
+
+    -- IHM : produit
+    (5, 'diametre_produit', 'mm', CONCAT(@prefix, 'entrees_ihm/produit/diametre_produit'), 'parametre', 'FLOAT'),
+    (5, 'type_produit', NULL, CONCAT(@prefix, 'entrees_ihm/produit/type_produit'), 'parametre', 'STRING'),
+
+    -- IHM : mode automatique
+    (6, 'btn_stop_auto', NULL, CONCAT(@prefix, 'entrees_ihm/mode_auto/btn_stop_auto'), 'commande', 'BOOL'),
+    (6, 'vitesse_auto_mot_', 'tr/min', CONCAT(@prefix, 'entrees_ihm/mode_auto/vitesse_auto_mot_'), 'consigne', 'FLOAT'),
+    (6, 'sens_mot_auto', NULL, CONCAT(@prefix, 'entrees_ihm/mode_auto/sens_mot_auto'), 'commande', 'BOOL'),
+    (6, 'epaisseur1_cons', 'mm', CONCAT(@prefix, 'entrees_ihm/mode_auto/epaisseur1_cons'), 'consigne', 'FLOAT'),
+
+    -- IHM : mode manuel, moteur 1
+    (8, 'vitesse_manu_mot_1', 'tr/min', CONCAT(@prefix, 'entrees_ihm/mode_manu/moteur_1/vitesse_manu_mot_1'), 'consigne', 'FLOAT'),
+    (8, 'sens_mot_1_manu', NULL, CONCAT(@prefix, 'entrees_ihm/mode_manu/moteur_1/sens_mot_1_manu'), 'commande', 'BOOL'),
+
+    -- IHM : mode manuel, moteur 2
+    (9, 'vitesse_manu_mot_2', 'tr/min', CONCAT(@prefix, 'entrees_ihm/mode_manu/moteur_2/vitesse_manu_mot_2'), 'consigne', 'FLOAT'),
+    (9, 'sens_mot_2_manu', NULL, CONCAT(@prefix, 'entrees_ihm/mode_manu/moteur_2/sens_mot_2_manu'), 'commande', 'BOOL'),
+
+    -- Moteur 1
+    (11, 'vitesse', 'tr/min', CONCAT(@prefix, 'moteur_1/mesures/vitesse'), 'mesure', 'FLOAT'),
+    (11, 'couple', 'N.m', CONCAT(@prefix, 'moteur_1/mesures/couple'), 'mesure', 'FLOAT'),
+    (12, 'vitesse', 'tr/min', CONCAT(@prefix, 'moteur_1/consignes/vitesse'), 'consigne', 'FLOAT'),
+
+    -- Moteur 2
+    (14, 'vitesse', 'tr/min', CONCAT(@prefix, 'moteur_2/mesures/vitesse'), 'mesure', 'FLOAT'),
+    (14, 'couple', 'N.m', CONCAT(@prefix, 'moteur_2/mesures/couple'), 'mesure', 'FLOAT'),
+    (15, 'vitesse', 'tr/min', CONCAT(@prefix, 'moteur_2/consignes/vitesse'), 'consigne', 'FLOAT'),
+
+    -- Capteurs de distance
+    (17, 'rayon_bobine_1', 'mm', CONCAT(@prefix, 'capteur_dist_1/mesures/rayon_bobine_1'), 'mesure', 'FLOAT'),
+    (19, 'rayon_bobine_2', 'mm', CONCAT(@prefix, 'capteur_dist_2/mesures/rayon_bobine_2'), 'mesure', 'FLOAT'),
+
+    -- Tensiometre
+    (21, 'tension_fil', 'N', CONCAT(@prefix, 'tensiometre/mesures/tension_fil'), 'mesure', 'FLOAT');
 COMMIT;
-SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
 
---
--- Table structure for table `Entrees`
---
+-- Exemple d'insertion (non execute) :
+-- INSERT INTO `Historique` (`Id_variable`, `valeur`)
+-- SELECT `Id`, '1500.25' FROM `Variables`
+-- WHERE `topic_mqtt` = 'insa/lyon/ge_isip/banc_01/moteur_1/mesures/vitesse';
 
-DROP TABLE IF EXISTS `Entrees`;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8mb4;
-CREATE TABLE `Entrees` (
-  `Id` int(11) NOT NULL AUTO_INCREMENT,
-  `nom` varchar(20) DEFAULT NULL,
-  PRIMARY KEY (`Id`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-SET character_set_client = @saved_cs_client;
-
---
--- Dumping data for table `Entrees`
---
-
-SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-LOCK TABLES `Entrees` WRITE;
-ALTER TABLE `Entrees` DISABLE KEYS;
-INSERT INTO `Entrees` VALUES
-(1,'entrees physiques'),
-(2,'Moteur 1');
-ALTER TABLE `Entrees` ENABLE KEYS;
-UNLOCK TABLES;
-COMMIT;
-SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
-
---
--- Table structure for table `Mesures`
---
-
-DROP TABLE IF EXISTS `Mesures`;
-SET @saved_cs_client     = @@character_set_client;
-SET character_set_client = utf8mb4;
-CREATE TABLE `Mesures` (
-  `Id` int(11) NOT NULL AUTO_INCREMENT,
-  `Id_capteur` int(11) DEFAULT NULL,
-  `timestamp` timestamp NULL DEFAULT NULL,
-  `valeur` float DEFAULT NULL,
-  PRIMARY KEY (`Id`),
-  KEY `Mesures_Capteurs_FK` (`Id_capteur`),
-  CONSTRAINT `Mesures_Capteurs_FK` FOREIGN KEY (`Id_capteur`) REFERENCES `Capteurs` (`Id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-SET character_set_client = @saved_cs_client;
-
---
--- Dumping data for table `Mesures`
---
-
-SET @OLD_AUTOCOMMIT=@@AUTOCOMMIT, @@AUTOCOMMIT=0;
-LOCK TABLES `Mesures` WRITE;
-ALTER TABLE `Mesures` DISABLE KEYS;
-ALTER TABLE `Mesures` ENABLE KEYS;
-UNLOCK TABLES;
-COMMIT;
-SET AUTOCOMMIT=@OLD_AUTOCOMMIT;
-SET TIME_ZONE=@OLD_TIME_ZONE;
-
-SET SQL_MODE=@OLD_SQL_MODE;
-SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
-SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
-SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT;
-SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
-SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
-/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
-
--- Dump completed on 2026-12-08  9:09:39
+SET TIME_ZONE = @OLD_TIME_ZONE;
