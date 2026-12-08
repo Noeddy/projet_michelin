@@ -3,3 +3,4 @@ mariadb/data/*
 !mariadb/data/.gitkeep
 mosquitto/data/mosquitto.db
 !mosquitto/log/.gitkeep
+pi-images.tar
