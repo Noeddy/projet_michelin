@@ -80,6 +80,18 @@ LIMIT 10;
 
 Un résultat vide est attendu juste après l’initialisation. Pour afficher les mesures réelles dans la vue générale, remplacer les requêtes TestData des panneaux par des requêtes sur **Michelin MariaDB**.
 
+## Simuler des données dans Grafana
+
+Le script [`grafana/simuler_banc_01.py`](grafana/simuler_banc_01.py) alimente MariaDB avec des données fictives du banc 01 pendant **5 minutes**. Il insère un lot de **33 valeurs toutes les 10 secondes** pour tester les tableaux de bord Grafana. Le scénario alterne démarrage manuel, montée en vitesse, arrêt, changement de produit et redémarrage en mode automatique.
+
+Depuis la racine du dépôt, avec le conteneur MariaDB démarré :
+
+```bash
+python3 grafana/simuler_banc_01.py
+```
+
+Dans Grafana, sélectionnez **Last 5 minutes** et un rafraîchissement de **5 s** pour suivre les mesures. Pour afficher les valeurs simulées sans écrire dans MariaDB, lancez le script avec `--apercu`.
+
 ## Arrêt et persistance
 
 `docker compose stop` arrête les services et `docker compose start` les relance. Les fichiers MariaDB se trouvent dans `mariadb/data/`. Grafana conserve ses tableaux de bord et ses réglages dans le volume Docker `grafana_data`. Pour diagnostiquer un démarrage, utiliser `docker compose logs --tail=50 mariadb grafana`.

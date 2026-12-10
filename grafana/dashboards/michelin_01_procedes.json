@@ -2,20 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "isip-michelin-procede",
-    "namespace": "default",
-    "uid": "034da8f7-c49f-4e5d-92ae-93d52500028d",
-    "resourceVersion": "1796715214742991",
-    "generation": 1,
-    "creationTimestamp": "2026-12-08T07:33:34Z",
-    "labels": {
-      "grafana.app/deprecatedInternalID": "1498432516096"
-    },
-    "annotations": {
-      "grafana.app/createdBy": "user:bg6h7bewkfls0a",
-      "grafana.app/saved-from-ui": "Grafana v13.3.2 (bd75498687)",
-      "grafana.app/updatedBy": "user:bg6h7bewkfls0a"
-    }
+    "name": "isip-michelin-procede"
   },
   "spec": {
     "annotations": [
@@ -69,7 +56,7 @@
                   "showLineNumbers": false,
                   "showMiniMap": false
                 },
-                "content": "<div style=\"display: flex;\r\n            flex-direction: column;\r\n            justify-content: center;\r\n            align-items: center;\r\n            height: 100%;\r\n            text-align: center;\">\r\n    <h1>Analyse du procédé</h1>\r\n    <p>Michelin x INSA Lyon — Banc 01 | SIMULATION — mesures et consignes</p>\r\n</div>",
+                "content": "<div style=\"display: flex;\r\n            flex-direction: column;\r\n            justify-content: center;\r\n            align-items: center;\r\n            height: 100%;\r\n            text-align: center;\">\r\n    <h1>Analyse du procédé</h1>\r\n    <p>Michelin x INSA Lyon — Banc 01 | Mesures et consignes historisées</p>\r\n</div>",
                 "mode": "html"
               },
               "fieldConfig": {
@@ -85,7 +72,7 @@
         "spec": {
           "id": 10,
           "title": "Couples moteurs",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_1/mesures/couple\ninsa/lyon/ge_isip/banc_01/moteur_2/mesures/couple\nDonnées simulées (TestData), aucune mesure réelle. Unité à confirmer avec les variateurs.",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_1/mesures/couple\ninsa/lyon/ge_isip/banc_01/moteur_2/mesures/couple\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. Unité à confirmer avec les variateurs.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -96,15 +83,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Moteur 1",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0.7,1.4,2.1,2.5,2.4,2.3,2.2,2.4,2.3,2.2,2.3,2.4,2.3,2.3"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Moteur 1`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_1/mesures/couple'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -116,15 +105,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Moteur 2",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0.6,1.2,1.8,2.2,2.2,2.1,2,2.2,2.1,2,2.1,2.2,2.1,2.1"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Moteur 2`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_2/mesures/couple'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "B",
@@ -175,7 +166,7 @@
                     "scaleDistribution": {
                       "type": "linear"
                     },
-                    "showPoints": "never",
+                    "showPoints": "auto",
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
@@ -225,7 +216,7 @@
         "spec": {
           "id": 11,
           "title": "Rayons des bobines",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/capteur_dist_1/mesures/rayon_bobine_1\ninsa/lyon/ge_isip/banc_01/capteur_dist_2/mesures/rayon_bobine_2\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/capteur_dist_1/mesures/rayon_bobine_1\ninsa/lyon/ge_isip/banc_01/capteur_dist_2/mesures/rayon_bobine_2\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. ",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -236,15 +227,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Bobine 1",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "150,150,150,149,149,148,147,147,146,145,145,144,144,143,143,142"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Bobine 1`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/capteur_dist_1/mesures/rayon_bobine_1'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -256,15 +249,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Bobine 2",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "79,79,79,80,80,81,82,82,83,84,84,85,85,86,86,87"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Bobine 2`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/capteur_dist_2/mesures/rayon_bobine_2'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "B",
@@ -315,7 +310,7 @@
                     "scaleDistribution": {
                       "type": "linear"
                     },
-                    "showPoints": "never",
+                    "showPoints": "auto",
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
@@ -365,7 +360,7 @@
         "spec": {
           "id": 12,
           "title": "Tension du fil",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil\nDonnées simulées (TestData), aucune mesure réelle. Aucun seuil d’alarme réel défini.",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. Aucun seuil d’alarme réel défini.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -376,15 +371,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Tension",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0.0,0.0,3.8,8.2,12.4,15.9,15.1,15.6,15.3,15.5,15.2,15.6,15.4,15.3,15.5,15.4"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Tension`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -435,7 +432,7 @@
                     "scaleDistribution": {
                       "type": "linear"
                     },
-                    "showPoints": "never",
+                    "showPoints": "auto",
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
@@ -470,7 +467,7 @@
         "spec": {
           "id": 2,
           "title": "M1 · Mesure",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_1/mesures/vitesse\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_1/mesures/vitesse\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. ",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -481,15 +478,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M1 · Mesure",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,180,450,780,1050,1190,1203,1195,1208,1200,1197,1205,1198,1201,1200"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `M1 · Mesure`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_1/mesures/vitesse'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -553,7 +552,7 @@
         "spec": {
           "id": 3,
           "title": "M2 · Mesure",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_2/mesures/vitesse\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_2/mesures/vitesse\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. ",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -564,15 +563,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M2 · Mesure",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,165,420,725,990,1160,1180,1175,1186,1182,1179,1185,1181,1183,1180"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `M2 · Mesure`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_2/mesures/vitesse'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -636,7 +637,7 @@
         "spec": {
           "id": 4,
           "title": "Tension",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. ",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -647,15 +648,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Tension",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0.0,0.0,3.8,8.2,12.4,15.9,15.1,15.6,15.3,15.5,15.2,15.6,15.4,15.3,15.5,15.4"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Tension`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -719,7 +722,7 @@
         "spec": {
           "id": 5,
           "title": "Bobine 1",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/capteur_dist_1/mesures/rayon_bobine_1\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/capteur_dist_1/mesures/rayon_bobine_1\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. ",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -730,15 +733,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Bobine 1",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "150,150,150,149,149,148,147,147,146,145,145,144,144,143,143,142"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Bobine 1`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/capteur_dist_1/mesures/rayon_bobine_1'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -802,7 +807,7 @@
         "spec": {
           "id": 6,
           "title": "Bobine 2",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/capteur_dist_2/mesures/rayon_bobine_2\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/capteur_dist_2/mesures/rayon_bobine_2\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. ",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -813,15 +818,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Bobine 2",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "79,79,79,80,80,81,82,82,83,84,84,85,85,86,86,87"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Bobine 2`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/capteur_dist_2/mesures/rayon_bobine_2'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -885,7 +892,7 @@
         "spec": {
           "id": 7,
           "title": "Moteur 1",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_1/mesures/couple\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_1/mesures/couple\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. ",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -896,15 +903,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Moteur 1",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0.7,1.4,2.1,2.5,2.4,2.3,2.2,2.4,2.3,2.2,2.3,2.4,2.3,2.3"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Moteur 1`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_1/mesures/couple'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -968,7 +977,7 @@
         "spec": {
           "id": 8,
           "title": "Moteur 2",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_2/mesures/couple\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_2/mesures/couple\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. ",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -979,15 +988,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Moteur 2",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0.6,1.2,1.8,2.2,2.2,2.1,2,2.2,2.1,2,2.1,2.2,2.1,2.1"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `Moteur 2`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_2/mesures/couple'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -1051,7 +1062,7 @@
         "spec": {
           "id": 9,
           "title": "Vitesses mesurées / consignes",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_1/mesures/vitesse\ninsa/lyon/ge_isip/banc_01/moteur_2/mesures/vitesse\ninsa/lyon/ge_isip/banc_01/moteur_1/consignes/vitesse\ninsa/lyon/ge_isip/banc_01/moteur_2/consignes/vitesse\nDonnées simulées (TestData), aucune mesure réelle. Les consignes sont tracées en pointillés.",
+          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/moteur_1/mesures/vitesse\ninsa/lyon/ge_isip/banc_01/moteur_2/mesures/vitesse\ninsa/lyon/ge_isip/banc_01/moteur_1/consignes/vitesse\ninsa/lyon/ge_isip/banc_01/moteur_2/consignes/vitesse\nValeurs enregistrées dans MariaDB sur la plage sélectionnée. Les consignes sont tracées en pointillés.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1062,15 +1073,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M1 · Mesure",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,180,450,780,1050,1190,1203,1195,1208,1200,1197,1205,1198,1201,1200"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `M1 · Mesure`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_1/mesures/vitesse'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -1082,15 +1095,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M2 · Mesure",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,165,420,725,990,1160,1180,1175,1186,1182,1179,1185,1181,1183,1180"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `M2 · Mesure`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_2/mesures/vitesse'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "B",
@@ -1102,15 +1117,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M1 · Consigne",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `M1 · Consigne`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_1/consignes/vitesse'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "C",
@@ -1122,15 +1139,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M2 · Consigne",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,1180,1180,1180,1180,1180,1180,1180,1180,1180,1180,1180,1180,1180,1180"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS `M2 · Consigne`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_2/consignes/vitesse'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "D",
@@ -1181,7 +1200,7 @@
                     "scaleDistribution": {
                       "type": "linear"
                     },
-                    "showPoints": "never",
+                    "showPoints": "auto",
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",

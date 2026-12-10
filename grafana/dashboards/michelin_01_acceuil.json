@@ -2,22 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "isip-michelin-demo-v1",
-    "namespace": "default",
-    "uid": "3eaf5d95-2fa3-45b1-bc1e-b06a30dc0a14",
-    "resourceVersion": "1796715934923997",
-    "generation": 9,
-    "creationTimestamp": "2026-12-07T14:15:01Z",
-    "labels": {
-      "grafana.app/deprecatedInternalID": "4244499682459648"
-    },
-    "annotations": {
-      "grafana.app/createdBy": "user:bg6h7bewkfls0a",
-      "grafana.app/message": "Boutons de navigation ajoutés",
-      "grafana.app/saved-from-ui": "Grafana v13.3.2 (bd75498687)",
-      "grafana.app/updatedBy": "user:bg6h7bewkfls0a",
-      "grafana.app/updatedTimestamp": "2026-12-08T07:45:34Z"
-    }
+    "name": "isip-michelin-demo-v1"
   },
   "spec": {
     "annotations": [
@@ -50,7 +35,7 @@
         "spec": {
           "id": 3,
           "title": "État machine",
-          "description": "Variable : insa/lyon/ge_isip/banc_01/etat_machine\nDonnées de démonstration ; aucune mesure réelle.",
+          "description": "Variable : insa/lyon/ge_isip/banc_01/etat_machine",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -61,15 +46,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "État machine",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT JSON_UNQUOTE(h.valeur) AS `État machine`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/etat_machine'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -96,7 +83,7 @@
                   "calcs": [
                     "lastNotNull"
                   ],
-                  "fields": "",
+                  "fields": "/^État machine$/",
                   "values": false
                 },
                 "showPercentChange": false,
@@ -111,15 +98,10 @@
                     {
                       "type": "value",
                       "options": {
-                        "0": {
+                        "STOP": {
                           "text": "ARRÊT",
                           "color": "red",
                           "index": 0
-                        },
-                        "1": {
-                          "text": "MARCHE",
-                          "color": "green",
-                          "index": 1
                         }
                       }
                     }
@@ -175,7 +157,7 @@
                   "showLineNumbers": false,
                   "showMiniMap": false
                 },
-                "content": "<div style=\"display: flex;\r\n            flex-direction: column;\r\n            justify-content: center;\r\n            align-items: center;\r\n            height: 100%;\r\n            text-align: center;\">\r\n    <h1>Banc d'enroulage / déroulage 01</h1>\r\n    <p>Michelin x INSA Lyon</p>\r\n</div>",
+                "content": "<div style=\"display: flex;\r\n            flex-direction: column;\r\n            justify-content: center;\r\n            align-items: center;\r\n            height: 100%;\r\n            text-align: center;\">\r\n    <h1>Banc test / déroulage 01</h1>\r\n    <p>Michelin x INSA Lyon</p>\r\n</div>",
                 "mode": "html"
               },
               "fieldConfig": {
@@ -209,9 +191,10 @@
                       },
                       "spec": {
                         "dataset": "enrouleur_michelin",
-                        "editorMode": "builder",
+                        "editorMode": "code",
                         "format": "table",
-                        "rawSql": ""
+                        "rawQuery": true,
+                        "rawSql": "WITH dernieres_mesures AS (\n    SELECT v.topic_mqtt, h.valeur,\n           ROW_NUMBER() OVER (\n               PARTITION BY v.topic_mqtt\n               ORDER BY h.`timestamp` DESC, h.Id DESC\n           ) AS rang\n    FROM Variables AS v\n    JOIN Historique AS h ON h.Id_variable = v.Id\n    WHERE v.topic_mqtt IN (\n        'insa/lyon/ge_isip/banc_01/moteur_1/mesures/vitesse',\n        'insa/lyon/ge_isip/banc_01/moteur_1/mesures/couple',\n        'insa/lyon/ge_isip/banc_01/capteur_dist_1/mesures/rayon_bobine_1',\n        'insa/lyon/ge_isip/banc_01/moteur_2/mesures/vitesse',\n        'insa/lyon/ge_isip/banc_01/moteur_2/mesures/couple',\n        'insa/lyon/ge_isip/banc_01/capteur_dist_2/mesures/rayon_bobine_2'\n    )\n),\nvaleurs AS (\n    SELECT\n        MAX(CASE WHEN topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_1/mesures/vitesse' THEN valeur END) AS vitesse_m1,\n        MAX(CASE WHEN topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_1/mesures/couple' THEN valeur END) AS couple_m1,\n        MAX(CASE WHEN topic_mqtt = 'insa/lyon/ge_isip/banc_01/capteur_dist_1/mesures/rayon_bobine_1' THEN valeur END) AS rayon_b1,\n        MAX(CASE WHEN topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_2/mesures/vitesse' THEN valeur END) AS vitesse_m2,\n        MAX(CASE WHEN topic_mqtt = 'insa/lyon/ge_isip/banc_01/moteur_2/mesures/couple' THEN valeur END) AS couple_m2,\n        MAX(CASE WHEN topic_mqtt = 'insa/lyon/ge_isip/banc_01/capteur_dist_2/mesures/rayon_bobine_2' THEN valeur END) AS rayon_b2\n    FROM dernieres_mesures\n    WHERE rang = 1\n)\nSELECT\n    COALESCE(CONCAT(vitesse_m1, ' tr/min'), '—') AS vitesse_m1,\n    COALESCE(CONCAT(REPLACE(couple_m1, '.', ','), ' N·m'), '—') AS couple_m1,\n    COALESCE(CONCAT('Rayon : ', REPLACE(rayon_b1, '.', ','), ' mm'), 'Rayon : —') AS rayon_b1,\n    COALESCE(CONCAT(vitesse_m2, ' tr/min'), '—') AS vitesse_m2,\n    COALESCE(CONCAT(REPLACE(couple_m2, '.', ','), ' N·m'), '—') AS couple_m2,\n    COALESCE(CONCAT('Rayon : ', REPLACE(rayon_b2, '.', ','), ' mm'), 'Rayon : —') AS rayon_b2\nFROM valeurs;"
                       }
                     },
                     "refId": "A",
@@ -512,7 +495,8 @@
                         },
                         "size": 16,
                         "text": {
-                          "fixed": "1200 tr/min"
+                          "mode": "field",
+                          "field": "vitesse_m1"
                         },
                         "valign": "middle"
                       },
@@ -548,7 +532,8 @@
                         },
                         "size": 16,
                         "text": {
-                          "fixed": "2,3 N.m"
+                          "mode": "field",
+                          "field": "couple_m1"
                         },
                         "valign": "middle"
                       },
@@ -584,7 +569,8 @@
                         },
                         "size": 16,
                         "text": {
-                          "fixed": "Rayon : 143 mm"
+                          "mode": "field",
+                          "field": "rayon_b1"
                         },
                         "valign": "middle"
                       },
@@ -620,7 +606,8 @@
                         },
                         "size": 16,
                         "text": {
-                          "fixed": "1200 tr/min"
+                          "mode": "field",
+                          "field": "vitesse_m2"
                         },
                         "valign": "middle"
                       },
@@ -656,7 +643,8 @@
                         },
                         "size": 16,
                         "text": {
-                          "fixed": "2,3 N.m"
+                          "mode": "field",
+                          "field": "couple_m2"
                         },
                         "valign": "middle"
                       },
@@ -692,7 +680,8 @@
                         },
                         "size": 16,
                         "text": {
-                          "fixed": "Rayon : 143 mm"
+                          "mode": "field",
+                          "field": "rayon_b2"
                         },
                         "valign": "middle"
                       },
@@ -758,7 +747,7 @@
         "spec": {
           "id": 4,
           "title": "Sélecteur physique",
-          "description": "Variable : insa/lyon/ge_isip/banc_01/entrees_physiques/auto_manu\nDonnées de démonstration ; aucune mesure réelle.",
+          "description": "Variable : insa/lyon/ge_isip/banc_01/entrees_physiques/auto_manu",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -769,15 +758,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Mode physique",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `Mode physique`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_physiques/auto_manu'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -862,7 +853,7 @@
         "spec": {
           "id": 6,
           "title": "Tension du fil",
-          "description": "Variable : insa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil\nDonnées de démonstration ; aucune mesure réelle.",
+          "description": "Variable : insa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -873,15 +864,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Tension",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,3.8,8.2,12.4,15.9,15.1,15.6,15.3,15.5,15.2,15.6,15.4,15.3,15.5,15.4"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CAST(h.valeur AS DOUBLE) AS Tension\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",

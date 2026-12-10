@@ -2,20 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "isip-michelin-ihm",
-    "namespace": "default",
-    "uid": "8645e084-217a-462e-9a60-31cace5d3975",
-    "resourceVersion": "1796715289015008",
-    "generation": 1,
-    "creationTimestamp": "2026-12-08T07:34:49Z",
-    "labels": {
-      "grafana.app/deprecatedInternalID": "1810270629888"
-    },
-    "annotations": {
-      "grafana.app/createdBy": "user:bg6h7bewkfls0a",
-      "grafana.app/saved-from-ui": "Grafana v13.3.2 (bd75498687)",
-      "grafana.app/updatedBy": "user:bg6h7bewkfls0a"
-    }
+    "name": "isip-michelin-ihm"
   },
   "spec": {
     "annotations": [
@@ -80,12 +67,49 @@
           }
         }
       },
-      "panel-10": {
+      "panel-2": {
         "kind": "Panel",
         "spec": {
-          "id": 10,
-          "title": "Type produit (code)",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/produit/type_produit\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "id": 2,
+          "title": "",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "text",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "code": {
+                  "language": "plaintext",
+                  "showLineNumbers": false,
+                  "showMiniMap": false
+                },
+                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">Commandes générales</h3></div>",
+                "mode": "html"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-3": {
+        "kind": "Panel",
+        "spec": {
+          "id": 3,
+          "title": "Mode demandé IHM",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/auto_manu\nDernière valeur enregistrée dans MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -96,15 +120,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Type produit (code)",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `Mode demandé IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/auto_manu'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -132,6 +158,638 @@
                     "lastNotNull"
                   ],
                   "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Indisponible",
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "MANUEL",
+                          "color": "blue",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "AUTO",
+                          "color": "green",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-4": {
+        "kind": "Panel",
+        "spec": {
+          "id": 4,
+          "title": "Arrêt d’urgence IHM",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_au_ihm\nDernière valeur enregistrée dans MariaDB.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "mysql",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "michelin-mariadb"
+                      },
+                      "spec": {
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `Arrêt d’urgence IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_au_ihm'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "red"
+                  },
+                  "noValue": "Indisponible",
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "INACTIF",
+                          "color": "gray",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "ACTIF",
+                          "color": "red",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "Acquittement IHM",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_acq_ihm\nDernière valeur enregistrée dans MariaDB.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "mysql",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "michelin-mariadb"
+                      },
+                      "spec": {
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `Acquittement IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_acq_ihm'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Indisponible",
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "INACTIF",
+                          "color": "gray",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "ACTIF",
+                          "color": "blue",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6,
+          "title": "ON IHM",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_on_ihm\nDernière valeur enregistrée dans MariaDB.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "mysql",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "michelin-mariadb"
+                      },
+                      "spec": {
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `ON IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_on_ihm'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Indisponible",
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "INACTIF",
+                          "color": "gray",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "ACTIF",
+                          "color": "blue",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "OFF IHM",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_off_ihm\nDernière valeur enregistrée dans MariaDB.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "mysql",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "michelin-mariadb"
+                      },
+                      "spec": {
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `OFF IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_off_ihm'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "orange"
+                  },
+                  "noValue": "Indisponible",
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "0": {
+                          "text": "INACTIF",
+                          "color": "gray",
+                          "index": 0
+                        },
+                        "1": {
+                          "text": "ACTIF",
+                          "color": "blue",
+                          "index": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-8": {
+        "kind": "Panel",
+        "spec": {
+          "id": 8,
+          "title": "",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "text",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "code": {
+                  "language": "plaintext",
+                  "showLineNumbers": false,
+                  "showMiniMap": false
+                },
+                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">Produit</h3></div>",
+                "mode": "html"
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-9": {
+        "kind": "Panel",
+        "spec": {
+          "id": 9,
+          "title": "Diamètre produit",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/produit/diametre_produit\nDernière valeur enregistrée dans MariaDB.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "mysql",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "michelin-mariadb"
+                      },
+                      "spec": {
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CAST(h.valeur AS DOUBLE) AS `Diamètre produit`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/produit/diametre_produit'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "suffix: mm",
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Indisponible"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-10": {
+        "kind": "Panel",
+        "spec": {
+          "id": 10,
+          "title": "Type produit",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/produit/type_produit\nDernière valeur enregistrée dans MariaDB.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "mysql",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "michelin-mariadb"
+                      },
+                      "spec": {
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT JSON_UNQUOTE(h.valeur) AS `Type produit`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/produit/type_produit'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "/^Type produit$/",
                   "values": false
                 },
                 "showPercentChange": false,
@@ -205,7 +863,7 @@
         "spec": {
           "id": 12,
           "title": "STOP Auto",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/btn_stop_auto\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/btn_stop_auto\nDernière valeur enregistrée dans MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -216,15 +874,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "STOP Auto",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `STOP Auto`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/btn_stop_auto'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -262,6 +922,20 @@
                 "defaults": {
                   "unit": "none",
                   "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "orange"
+                  },
+                  "noValue": "Indisponible",
                   "mappings": [
                     {
                       "type": "value",
@@ -278,21 +952,7 @@
                         }
                       }
                     }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "orange"
-                  },
-                  "noValue": "Indisponible"
+                  ]
                 },
                 "overrides": []
               }
@@ -305,7 +965,7 @@
         "spec": {
           "id": 13,
           "title": "Vitesse demandée Auto",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/vitesse_auto_mot_\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/vitesse_auto_mot_\nDernière valeur enregistrée dans MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -316,15 +976,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Vitesse demandée Auto",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200,1200"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CAST(h.valeur AS DOUBLE) AS `Vitesse demandée Auto`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/vitesse_auto_mot_'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -388,7 +1050,7 @@
         "spec": {
           "id": 14,
           "title": "Sens Auto",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/sens_mot_auto\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/sens_mot_auto\nDernière valeur enregistrée dans MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -399,15 +1061,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Sens Auto",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `Sens Auto`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/sens_mot_auto'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -445,6 +1109,20 @@
                 "defaults": {
                   "unit": "none",
                   "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Indisponible",
                   "mappings": [
                     {
                       "type": "value",
@@ -461,21 +1139,7 @@
                         }
                       }
                     }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
+                  ]
                 },
                 "overrides": []
               }
@@ -488,7 +1152,7 @@
         "spec": {
           "id": 15,
           "title": "Épaisseur bobine 1 · consigne",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/epaisseur1_cons\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/epaisseur1_cons\nDernière valeur enregistrée dans MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -499,15 +1163,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Épaisseur bobine 1 · consigne",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CAST(h.valeur AS DOUBLE) AS `Épaisseur bobine 1 · consigne`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/epaisseur1_cons'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -544,7 +1210,7 @@
               "fieldConfig": {
                 "defaults": {
                   "unit": "suffix: mm",
-                  "decimals": 0,
+                  "decimals": 2,
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -608,7 +1274,7 @@
         "spec": {
           "id": 17,
           "title": "M1 · Vitesse manuelle",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_1/vitesse_manu_mot_1\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_1/vitesse_manu_mot_1\nDernière valeur enregistrée dans MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -619,15 +1285,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M1 · Vitesse manuelle",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CAST(h.valeur AS DOUBLE) AS `M1 · Vitesse manuelle`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_1/vitesse_manu_mot_1'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -691,7 +1359,7 @@
         "spec": {
           "id": 18,
           "title": "M1 · Sens manuel",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_1/sens_mot_1_manu\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_1/sens_mot_1_manu\nDernière valeur enregistrée dans MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -702,15 +1370,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M1 · Sens manuel",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `M1 · Sens manuel`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_1/sens_mot_1_manu'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -748,6 +1418,20 @@
                 "defaults": {
                   "unit": "none",
                   "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Indisponible",
                   "mappings": [
                     {
                       "type": "value",
@@ -764,21 +1448,7 @@
                         }
                       }
                     }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
+                  ]
                 },
                 "overrides": []
               }
@@ -791,7 +1461,7 @@
         "spec": {
           "id": 19,
           "title": "M2 · Vitesse manuelle",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_2/vitesse_manu_mot_2\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_2/vitesse_manu_mot_2\nDernière valeur enregistrée dans MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -802,15 +1472,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M2 · Vitesse manuelle",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CAST(h.valeur AS DOUBLE) AS `M2 · Vitesse manuelle`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_2/vitesse_manu_mot_2'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -869,49 +1541,12 @@
           }
         }
       },
-      "panel-2": {
-        "kind": "Panel",
-        "spec": {
-          "id": 2,
-          "title": "",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "text",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "code": {
-                  "language": "plaintext",
-                  "showLineNumbers": false,
-                  "showMiniMap": false
-                },
-                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">Commandes générales</h3></div>",
-                "mode": "html"
-              },
-              "fieldConfig": {
-                "defaults": {},
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
       "panel-20": {
         "kind": "Panel",
         "spec": {
           "id": 20,
           "title": "M2 · Sens manuel",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_2/sens_mot_2_manu\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "Topic MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_2/sens_mot_2_manu\nDernière valeur enregistrée dans MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -922,15 +1557,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M2 · Sens manuel",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "table",
+                        "rawQuery": true,
+                        "rawSql": "SELECT CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `M2 · Sens manuel`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_2/sens_mot_2_manu'\nORDER BY h.`timestamp` DESC, h.Id DESC\nLIMIT 1;"
                       }
                     },
                     "refId": "A",
@@ -968,6 +1605,20 @@
                 "defaults": {
                   "unit": "none",
                   "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "orange"
+                  },
+                  "noValue": "Indisponible",
                   "mappings": [
                     {
                       "type": "value",
@@ -984,21 +1635,7 @@
                         }
                       }
                     }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "orange"
-                  },
-                  "noValue": "Indisponible"
+                  ]
                 },
                 "overrides": []
               }
@@ -1011,7 +1648,7 @@
         "spec": {
           "id": 21,
           "title": "Historique des commandes IHM",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/auto_manu\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_au_ihm\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_acq_ihm\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_on_ihm\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_off_ihm\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/btn_stop_auto\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/sens_mot_auto\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_1/sens_mot_1_manu\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_2/sens_mot_2_manu\nDonnées simulées (TestData), aucune mesure réelle. États demandés par l’IHM, pas des retours de commande effectifs.",
+          "description": "Topics MQTT\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/auto_manu\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_au_ihm\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_acq_ihm\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_on_ihm\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_off_ihm\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/btn_stop_auto\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/sens_mot_auto\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_1/sens_mot_1_manu\ninsa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_2/sens_mot_2_manu\nLes états enregistrés représentent les demandes de l’IHM en lecture seule.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1022,15 +1659,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Mode demandé IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `Mode demandé IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/auto_manu'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "A",
@@ -1042,15 +1681,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Arrêt d’urgence IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `Arrêt d’urgence IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_au_ihm'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "B",
@@ -1062,15 +1703,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Acquittement IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `Acquittement IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_acq_ihm'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "C",
@@ -1082,15 +1725,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "ON IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `ON IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_on_ihm'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "D",
@@ -1102,15 +1747,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "OFF IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `OFF IHM`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_off_ihm'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "E",
@@ -1122,15 +1769,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "STOP Auto",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `STOP Auto`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/btn_stop_auto'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "F",
@@ -1142,15 +1791,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Sens Auto",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `Sens Auto`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_auto/sens_mot_auto'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "G",
@@ -1162,15 +1813,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M1 · Sens manuel",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `M1 · Sens manuel`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_1/sens_mot_1_manu'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "H",
@@ -1182,15 +1835,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "M2 · Sens manuel",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "format": "time_series",
+                        "rawQuery": true,
+                        "rawSql": "SELECT h.`timestamp` AS time, CASE h.valeur WHEN 'false' THEN 0 WHEN 'true' THEN 1 ELSE NULL END AS `M2 · Sens manuel`\nFROM Variables AS v\nJOIN Historique AS h ON h.Id_variable = v.Id\nWHERE v.topic_mqtt = 'insa/lyon/ge_isip/banc_01/entrees_ihm/mode_manu/moteur_2/sens_mot_2_manu'\n  AND $__timeFilter(h.`timestamp`)\nORDER BY h.`timestamp` ASC, h.Id ASC;"
                       }
                     },
                     "refId": "I",
@@ -1208,15 +1863,15 @@
             "version": "13.3.2",
             "spec": {
               "options": {
+                "mergeValues": true,
+                "showValue": "auto",
                 "alignValue": "center",
+                "rowHeight": 0.8,
                 "legend": {
                   "displayMode": "list",
                   "placement": "bottom",
                   "showLegend": false
                 },
-                "mergeValues": true,
-                "rowHeight": 0.8,
-                "showValue": "auto",
                 "tooltip": {
                   "mode": "single",
                   "sort": "none"
@@ -1224,27 +1879,27 @@
               },
               "fieldConfig": {
                 "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "lineWidth": 0,
+                    "fillOpacity": 85
+                  },
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
-                        "value": 0,
-                        "color": "gray"
+                        "color": "gray",
+                        "value": 0
                       },
                       {
-                        "value": 1,
-                        "color": "blue"
+                        "color": "blue",
+                        "value": 1
                       }
                     ]
                   },
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "noValue": "Indisponible",
-                  "custom": {
-                    "fillOpacity": 85,
-                    "lineWidth": 0
-                  }
+                  "noValue": "Indisponible"
                 },
                 "overrides": [
                   {
@@ -1257,19 +1912,19 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
                               "0": {
+                                "text": "MANUEL",
                                 "color": "blue",
-                                "index": 0,
-                                "text": "MANUEL"
+                                "index": 0
                               },
                               "1": {
+                                "text": "AUTO",
                                 "color": "green",
-                                "index": 1,
-                                "text": "AUTO"
+                                "index": 1
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
                       }
@@ -1285,19 +1940,19 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
                               "0": {
+                                "text": "INACTIF",
                                 "color": "gray",
-                                "index": 0,
-                                "text": "INACTIF"
+                                "index": 0
                               },
                               "1": {
+                                "text": "ACTIF",
                                 "color": "red",
-                                "index": 1,
-                                "text": "ACTIF"
+                                "index": 1
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
                       }
@@ -1313,19 +1968,19 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
                               "0": {
+                                "text": "INACTIF",
                                 "color": "gray",
-                                "index": 0,
-                                "text": "INACTIF"
+                                "index": 0
                               },
                               "1": {
+                                "text": "ACTIF",
                                 "color": "blue",
-                                "index": 1,
-                                "text": "ACTIF"
+                                "index": 1
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
                       }
@@ -1341,19 +1996,19 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
                               "0": {
+                                "text": "INACTIF",
                                 "color": "gray",
-                                "index": 0,
-                                "text": "INACTIF"
+                                "index": 0
                               },
                               "1": {
+                                "text": "ACTIF",
                                 "color": "blue",
-                                "index": 1,
-                                "text": "ACTIF"
+                                "index": 1
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
                       }
@@ -1369,19 +2024,19 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
                               "0": {
+                                "text": "INACTIF",
                                 "color": "gray",
-                                "index": 0,
-                                "text": "INACTIF"
+                                "index": 0
                               },
                               "1": {
+                                "text": "ACTIF",
                                 "color": "blue",
-                                "index": 1,
-                                "text": "ACTIF"
+                                "index": 1
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
                       }
@@ -1397,19 +2052,19 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
                               "0": {
+                                "text": "INACTIF",
                                 "color": "gray",
-                                "index": 0,
-                                "text": "INACTIF"
+                                "index": 0
                               },
                               "1": {
+                                "text": "ACTIF",
                                 "color": "blue",
-                                "index": 1,
-                                "text": "ACTIF"
+                                "index": 1
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
                       }
@@ -1425,19 +2080,19 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
                               "0": {
+                                "text": "DIRECT",
                                 "color": "blue",
-                                "index": 0,
-                                "text": "DIRECT"
+                                "index": 0
                               },
                               "1": {
+                                "text": "INVERSE",
                                 "color": "orange",
-                                "index": 1,
-                                "text": "INVERSE"
+                                "index": 1
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
                       }
@@ -1453,19 +2108,19 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
                               "0": {
+                                "text": "DIRECT",
                                 "color": "blue",
-                                "index": 0,
-                                "text": "DIRECT"
+                                "index": 0
                               },
                               "1": {
+                                "text": "INVERSE",
                                 "color": "orange",
-                                "index": 1,
-                                "text": "INVERSE"
+                                "index": 1
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
                       }
@@ -1481,19 +2136,19 @@
                         "id": "mappings",
                         "value": [
                           {
+                            "type": "value",
                             "options": {
                               "0": {
+                                "text": "DIRECT",
                                 "color": "blue",
-                                "index": 0,
-                                "text": "DIRECT"
+                                "index": 0
                               },
                               "1": {
+                                "text": "INVERSE",
                                 "color": "orange",
-                                "index": 1,
-                                "text": "INVERSE"
+                                "index": 1
                               }
-                            },
-                            "type": "value"
+                            }
                           }
                         ]
                       }
@@ -1531,631 +2186,11 @@
                   "showLineNumbers": false,
                   "showMiniMap": false
                 },
-                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">Codes et unités à valider</h3><p style=\"margin:4px 0 0;\">Type de produit affiché en code brut ; aucune correspondance inventée. Les unités de consigne et le codage des sens doivent être confirmés.</p></div>",
+                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">Codes et unités à valider</h3><p style=\"margin:4px 0 0;\">Type de produit affiché tel qu’il est enregistré. Les unités de consigne et le codage des sens doivent être confirmés.</p></div>",
                 "mode": "html"
               },
               "fieldConfig": {
                 "defaults": {},
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-3": {
-        "kind": "Panel",
-        "spec": {
-          "id": 3,
-          "title": "Mode demandé IHM",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/auto_manu\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Mode demandé IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "value",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "decimals": 0,
-                  "mappings": [
-                    {
-                      "type": "value",
-                      "options": {
-                        "0": {
-                          "text": "MANUEL",
-                          "color": "blue",
-                          "index": 0
-                        },
-                        "1": {
-                          "text": "AUTO",
-                          "color": "green",
-                          "index": 1
-                        }
-                      }
-                    }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-4": {
-        "kind": "Panel",
-        "spec": {
-          "id": 4,
-          "title": "Arrêt d’urgence IHM",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_au_ihm\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Arrêt d’urgence IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "value",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "decimals": 0,
-                  "mappings": [
-                    {
-                      "type": "value",
-                      "options": {
-                        "0": {
-                          "text": "INACTIF",
-                          "color": "gray",
-                          "index": 0
-                        },
-                        "1": {
-                          "text": "ACTIF",
-                          "color": "red",
-                          "index": 1
-                        }
-                      }
-                    }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "red"
-                  },
-                  "noValue": "Indisponible"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-5": {
-        "kind": "Panel",
-        "spec": {
-          "id": 5,
-          "title": "Acquittement IHM",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_acq_ihm\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Acquittement IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "value",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "decimals": 0,
-                  "mappings": [
-                    {
-                      "type": "value",
-                      "options": {
-                        "0": {
-                          "text": "INACTIF",
-                          "color": "gray",
-                          "index": 0
-                        },
-                        "1": {
-                          "text": "ACTIF",
-                          "color": "blue",
-                          "index": 1
-                        }
-                      }
-                    }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-6": {
-        "kind": "Panel",
-        "spec": {
-          "id": 6,
-          "title": "ON IHM",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_on_ihm\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "ON IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "value",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "decimals": 0,
-                  "mappings": [
-                    {
-                      "type": "value",
-                      "options": {
-                        "0": {
-                          "text": "INACTIF",
-                          "color": "gray",
-                          "index": 0
-                        },
-                        "1": {
-                          "text": "ACTIF",
-                          "color": "blue",
-                          "index": 1
-                        }
-                      }
-                    }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-7": {
-        "kind": "Panel",
-        "spec": {
-          "id": 7,
-          "title": "OFF IHM",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/commandes_generales/btn_off_ihm\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "OFF IHM",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "value",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "decimals": 0,
-                  "mappings": [
-                    {
-                      "type": "value",
-                      "options": {
-                        "0": {
-                          "text": "INACTIF",
-                          "color": "gray",
-                          "index": 0
-                        },
-                        "1": {
-                          "text": "ACTIF",
-                          "color": "blue",
-                          "index": 1
-                        }
-                      }
-                    }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "orange"
-                  },
-                  "noValue": "Indisponible"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-8": {
-        "kind": "Panel",
-        "spec": {
-          "id": 8,
-          "title": "",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "text",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "code": {
-                  "language": "plaintext",
-                  "showLineNumbers": false,
-                  "showMiniMap": false
-                },
-                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">Produit</h3></div>",
-                "mode": "html"
-              },
-              "fieldConfig": {
-                "defaults": {},
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-9": {
-        "kind": "Panel",
-        "spec": {
-          "id": 9,
-          "title": "Diamètre produit",
-          "description": "Variables :\ninsa/lyon/ge_isip/banc_01/entrees_ihm/produit/diametre_produit\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Diamètre produit",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "value",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "suffix: mm",
-                  "decimals": 1,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
-                },
                 "overrides": []
               }
             }

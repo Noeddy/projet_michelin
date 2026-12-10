@@ -2,20 +2,7 @@
   "apiVersion": "dashboard.grafana.app/v2",
   "kind": "Dashboard",
   "metadata": {
-    "name": "isip-michelin-diagnostic",
-    "namespace": "default",
-    "uid": "34fec6da-5060-4212-af65-2234464f7a0d",
-    "resourceVersion": "1796715307058000",
-    "generation": 1,
-    "creationTimestamp": "2026-12-08T07:35:07Z",
-    "labels": {
-      "grafana.app/deprecatedInternalID": "1885902319616"
-    },
-    "annotations": {
-      "grafana.app/createdBy": "user:bg6h7bewkfls0a",
-      "grafana.app/saved-from-ui": "Grafana v13.3.2 (bd75498687)",
-      "grafana.app/updatedBy": "user:bg6h7bewkfls0a"
-    }
+    "name": "isip-michelin-diagnostic"
   },
   "spec": {
     "annotations": [
@@ -69,758 +56,7 @@
                   "showLineNumbers": false,
                   "showMiniMap": false
                 },
-                "content": "<div style=\"display: flex;\r\n            flex-direction: column;\r\n            justify-content: center;\r\n            align-items: center;\r\n            height: 100%;\r\n            text-align: center;\">\r\n    <h1>Diagnostic de la digitalisation</h1>\r\n    <p>Michelin x INSA Lyon — Banc 01 | SIMULATION — indicateurs non raccordés</p>\r\n</div>",
-                "mode": "html"
-              },
-              "fieldConfig": {
-                "defaults": {},
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-10": {
-        "kind": "Panel",
-        "spec": {
-          "id": 10,
-          "title": "Écarts de séquence cumulés",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Écarts de séquence cumulés\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Écarts de séquence cumulés",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "value",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "decimals": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "orange"
-                  },
-                  "noValue": "Indisponible"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-11": {
-        "kind": "Panel",
-        "spec": {
-          "id": 11,
-          "title": "Messages invalides cumulés",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Messages invalides cumulés\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Messages invalides cumulés",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "value",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "decimals": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "orange"
-                  },
-                  "noValue": "Indisponible"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-12": {
-        "kind": "Panel",
-        "spec": {
-          "id": 12,
-          "title": "Messages reçus cumulés",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Messages reçus cumulés\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Messages reçus cumulés",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "100,101,102,103,104,105,106,107,108,108,108,109,110,111,112,113"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "stat",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "colorMode": "value",
-                "graphMode": "none",
-                "justifyMode": "center",
-                "orientation": "auto",
-                "percentChangeColorMode": "standard",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "showPercentChange": false,
-                "textMode": "value",
-                "wideLayout": true
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "decimals": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-13": {
-        "kind": "Panel",
-        "spec": {
-          "id": 13,
-          "title": "Débit de réception MQTT",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Messages reçus / s\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Messages reçus / s",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "suffix: msg/s",
-                  "decimals": 0,
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "noValue": "Indisponible",
-                  "custom": {
-                    "axisPlacement": "auto",
-                    "drawStyle": "line",
-                    "fillOpacity": 8,
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "lineInterpolation": "linear",
-                    "lineWidth": 2,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    }
-                  }
-                },
-                "overrides": [
-                  {
-                    "matcher": {
-                      "id": "byFrameRefID",
-                      "options": "A"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "blue",
-                          "mode": "fixed"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        }
-      },
-      "panel-14": {
-        "kind": "Panel",
-        "spec": {
-          "id": 14,
-          "title": "Âge de la dernière réception",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Âge dernière réception\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Âge dernière réception",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,0,1,0,1,0,1,0,1,6,12,1,0,1,0,1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "suffix: s",
-                  "decimals": 0,
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "noValue": "Indisponible",
-                  "custom": {
-                    "axisPlacement": "auto",
-                    "drawStyle": "line",
-                    "fillOpacity": 8,
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "lineInterpolation": "linear",
-                    "lineWidth": 2,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    }
-                  }
-                },
-                "overrides": [
-                  {
-                    "matcher": {
-                      "id": "byFrameRefID",
-                      "options": "A"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "blue",
-                          "mode": "fixed"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        }
-      },
-      "panel-15": {
-        "kind": "Panel",
-        "spec": {
-          "id": 15,
-          "title": "Écarts de séquence et messages invalides",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Écarts de séquence cumulés\nDiagnostic local (à implémenter) : Messages invalides cumulés\nDonnées simulées (TestData), aucune mesure réelle. Écarts de séquence ≠ pertes certaines : gérer redémarrages et doublons.",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Écarts de séquence cumulés",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Messages invalides cumulés",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1"
-                      }
-                    },
-                    "refId": "B",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "legend": {
-                  "calcs": [],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "mode": "multi",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "none",
-                  "decimals": 0,
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "noValue": "Indisponible",
-                  "custom": {
-                    "axisPlacement": "auto",
-                    "drawStyle": "line",
-                    "fillOpacity": 8,
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "lineInterpolation": "linear",
-                    "lineWidth": 2,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    }
-                  }
-                },
-                "overrides": [
-                  {
-                    "matcher": {
-                      "id": "byFrameRefID",
-                      "options": "A"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "orange",
-                          "mode": "fixed"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byFrameRefID",
-                      "options": "B"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "orange",
-                          "mode": "fixed"
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        }
-      },
-      "panel-16": {
-        "kind": "Panel",
-        "spec": {
-          "id": 16,
-          "title": "Historique de réception MQTT",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Réception MQTT\nDonnées simulées (TestData), aucune mesure réelle. ",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Réception MQTT",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "state-timeline",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "alignValue": "center",
-                "legend": {
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": false
-                },
-                "mergeValues": true,
-                "rowHeight": 0.8,
-                "showValue": "auto",
-                "tooltip": {
-                  "mode": "single",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      },
-                      {
-                        "value": 1,
-                        "color": "blue"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "thresholds"
-                  },
-                  "noValue": "Indisponible",
-                  "custom": {
-                    "fillOpacity": 85,
-                    "lineWidth": 0
-                  }
-                },
-                "overrides": [
-                  {
-                    "matcher": {
-                      "id": "byFrameRefID",
-                      "options": "A"
-                    },
-                    "properties": [
-                      {
-                        "id": "mappings",
-                        "value": [
-                          {
-                            "options": {
-                              "0": {
-                                "color": "red",
-                                "index": 0,
-                                "text": "INTERROMPUE"
-                              },
-                              "1": {
-                                "color": "green",
-                                "index": 1,
-                                "text": "ACTIVE"
-                              }
-                            },
-                            "type": "value"
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        }
-      },
-      "panel-17": {
-        "kind": "Panel",
-        "spec": {
-          "id": 17,
-          "title": "",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [],
-              "transformations": [],
-              "queryOptions": {}
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "text",
-            "version": "13.3.2",
-            "spec": {
-              "options": {
-                "code": {
-                  "language": "plaintext",
-                  "showLineNumbers": false,
-                  "showMiniMap": false
-                },
-                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">À raccorder au service d’acquisition</h3><p style=\"margin:4px 0 0;\">Indicateurs calculés sur la Raspberry Pi, pas des variables du banc. Définir la fraîcheur, le comptage des séquences et la disponibilité des services avant usage réel.</p></div>",
+                "content": "<div style=\"display: flex;\r\n            flex-direction: column;\r\n            justify-content: center;\r\n            align-items: center;\r\n            height: 100%;\r\n            text-align: center;\">\r\n    <h1>Diagnostic de la digitalisation</h1>\r\n    <p>Michelin x INSA Lyon — Banc 01 | Diagnostic MariaDB et acquisition</p>\r\n</div>",
                 "mode": "html"
               },
               "fieldConfig": {
@@ -857,7 +93,7 @@
                   "showLineNumbers": false,
                   "showMiniMap": false
                 },
-                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">État des services — scénario fictif</h3></div>",
+                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">État des services</h3></div>",
                 "mode": "html"
               },
               "fieldConfig": {
@@ -873,33 +109,12 @@
         "spec": {
           "id": 3,
           "title": "Mosquitto",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Mosquitto\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "L’état de Mosquitto nécessite une sonde du broker.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Mosquitto",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
+              "queries": [],
               "transformations": [],
               "queryOptions": {}
             }
@@ -930,6 +145,20 @@
                 "defaults": {
                   "unit": "none",
                   "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Instrumentation requise",
                   "mappings": [
                     {
                       "type": "value",
@@ -946,21 +175,7 @@
                         }
                       }
                     }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
+                  ]
                 },
                 "overrides": []
               }
@@ -973,33 +188,12 @@
         "spec": {
           "id": 4,
           "title": "Service d’acquisition",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Service d’acquisition\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "L’état du service nécessite un signal de vie émis par l’acquisition.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Service d’acquisition",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
+              "queries": [],
               "transformations": [],
               "queryOptions": {}
             }
@@ -1030,6 +224,20 @@
                 "defaults": {
                   "unit": "none",
                   "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Instrumentation requise",
                   "mappings": [
                     {
                       "type": "value",
@@ -1046,21 +254,7 @@
                         }
                       }
                     }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
+                  ]
                 },
                 "overrides": []
               }
@@ -1073,7 +267,7 @@
         "spec": {
           "id": 5,
           "title": "MariaDB",
-          "description": "Variables :\nDiagnostic local (à implémenter) : MariaDB\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "La requête vérifie l’accès de Grafana à MariaDB.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1084,15 +278,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "MariaDB",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "rawQuery": true,
+                        "format": "table",
+                        "rawSql": "SELECT 1 AS `MariaDB`;"
                       }
                     },
                     "refId": "A",
@@ -1130,6 +326,20 @@
                 "defaults": {
                   "unit": "none",
                   "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Indisponible",
                   "mappings": [
                     {
                       "type": "value",
@@ -1146,21 +356,7 @@
                         }
                       }
                     }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "blue"
-                  },
-                  "noValue": "Indisponible"
+                  ]
                 },
                 "overrides": []
               }
@@ -1173,33 +369,12 @@
         "spec": {
           "id": 6,
           "title": "Réception MQTT",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Réception MQTT\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "description": "L’état de la réception nécessite une mesure de fraîcheur émise par l’acquisition.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
             "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
-                      },
-                      "spec": {
-                        "alias": "Réception MQTT",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
+              "queries": [],
               "transformations": [],
               "queryOptions": {}
             }
@@ -1230,6 +405,20 @@
                 "defaults": {
                   "unit": "none",
                   "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "green"
+                  },
+                  "noValue": "Instrumentation requise",
                   "mappings": [
                     {
                       "type": "value",
@@ -1246,21 +435,7 @@
                         }
                       }
                     }
-                  ],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "gray"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "fixed",
-                    "fixedColor": "green"
-                  },
-                  "noValue": "Indisponible"
+                  ]
                 },
                 "overrides": []
               }
@@ -1309,8 +484,8 @@
         "kind": "Panel",
         "spec": {
           "id": 8,
-          "title": "Âge dernière réception",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Âge dernière réception\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "title": "Âge du dernier enregistrement",
+          "description": "Âge de la dernière valeur historisée pour le banc 01.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1321,15 +496,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Âge dernière réception",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,0,1,0,1,0,1,0,1,6,12,1,0,1,0,1"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "rawQuery": true,
+                        "format": "table",
+                        "rawSql": "SELECT GREATEST(0, TIMESTAMPDIFF(SECOND, MAX(h.`timestamp`), CURRENT_TIMESTAMP)) AS `Âge du dernier enregistrement`\nFROM Historique AS h\nJOIN Variables AS v ON v.Id = h.Id_variable\nWHERE v.topic_mqtt LIKE 'insa/lyon/ge!_isip/banc!_01/%' ESCAPE '!';"
                       }
                     },
                     "refId": "A",
@@ -1392,8 +569,8 @@
         "kind": "Panel",
         "spec": {
           "id": 9,
-          "title": "Messages reçus / s",
-          "description": "Variables :\nDiagnostic local (à implémenter) : Messages reçus / s\nDonnées simulées (TestData), aucune mesure réelle. ",
+          "title": "Enregistrements / s",
+          "description": "Débit moyen d’enregistrements du banc 01 sur les 60 dernières secondes.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1404,15 +581,17 @@
                   "spec": {
                     "query": {
                       "kind": "DataQuery",
-                      "group": "grafana-testdata-datasource",
+                      "group": "mysql",
                       "version": "v0",
                       "datasource": {
-                        "name": "fg6k9xf7gqj9cf"
+                        "name": "michelin-mariadb"
                       },
                       "spec": {
-                        "alias": "Messages reçus / s",
-                        "scenarioId": "csv_metric_values",
-                        "stringInput": "1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1"
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "rawQuery": true,
+                        "format": "table",
+                        "rawSql": "SELECT COUNT(*) / 60.0 AS `Enregistrements / s`\nFROM Historique AS h\nJOIN Variables AS v ON v.Id = h.Id_variable\nWHERE v.topic_mqtt LIKE 'insa/lyon/ge!_isip/banc!_01/%' ESCAPE '!'\n  AND h.`timestamp` > CURRENT_TIMESTAMP - INTERVAL 60 SECOND\n  AND h.`timestamp` <= CURRENT_TIMESTAMP;"
                       }
                     },
                     "refId": "A",
@@ -1448,7 +627,216 @@
               },
               "fieldConfig": {
                 "defaults": {
-                  "unit": "suffix: msg/s",
+                  "unit": "suffix: enr/s",
+                  "decimals": 2,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  },
+                  "noValue": "Indisponible"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-10": {
+        "kind": "Panel",
+        "spec": {
+          "id": 10,
+          "title": "Écarts de séquence cumulés",
+          "description": "Le service d’acquisition doit enregistrer les écarts de séquence.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "orange"
+                  },
+                  "noValue": "Instrumentation requise"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-11": {
+        "kind": "Panel",
+        "spec": {
+          "id": 11,
+          "title": "Messages invalides cumulés",
+          "description": "Le service d’acquisition doit enregistrer les messages invalides.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "gray"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "orange"
+                  },
+                  "noValue": "Instrumentation requise"
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-12": {
+        "kind": "Panel",
+        "spec": {
+          "id": 12,
+          "title": "Enregistrements cumulés",
+          "description": "Nombre de lignes actuellement conservées dans Historique pour le banc 01.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "mysql",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "michelin-mariadb"
+                      },
+                      "spec": {
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "rawQuery": true,
+                        "format": "table",
+                        "rawSql": "SELECT COUNT(*) AS `Enregistrements cumulés`\nFROM Historique AS h\nJOIN Variables AS v ON v.Id = h.Id_variable\nWHERE v.topic_mqtt LIKE 'insa/lyon/ge!_isip/banc!_01/%' ESCAPE '!';"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "value",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
                   "decimals": 0,
                   "thresholds": {
                     "mode": "absolute",
@@ -1465,6 +853,427 @@
                   },
                   "noValue": "Indisponible"
                 },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-13": {
+        "kind": "Panel",
+        "spec": {
+          "id": 13,
+          "title": "Débit d’enregistrement MariaDB",
+          "description": "Nombre de lignes par seconde, moyenné par minute sur la plage sélectionnée. Les minutes sans ligne restent vides.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "mysql",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "michelin-mariadb"
+                      },
+                      "spec": {
+                        "dataset": "enrouleur_michelin",
+                        "editorMode": "code",
+                        "rawQuery": true,
+                        "format": "time_series",
+                        "rawSql": "SELECT $__timeGroupAlias(h.`timestamp`, '1m'), COUNT(*) / 60.0 AS `Enregistrements / s`\nFROM Historique AS h\nJOIN Variables AS v ON v.Id = h.Id_variable\nWHERE v.topic_mqtt LIKE 'insa/lyon/ge!_isip/banc!_01/%' ESCAPE '!'\n  AND $__timeFilter(h.`timestamp`)\nGROUP BY 1\nORDER BY 1;"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "calcs": []
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "suffix: enr/s",
+                  "decimals": 2,
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "fillOpacity": 8,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "axisPlacement": "auto",
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "stacking": {
+                      "mode": "none",
+                      "group": "A"
+                    },
+                    "hideFrom": {
+                      "tooltip": false,
+                      "viz": false,
+                      "legend": false
+                    }
+                  },
+                  "noValue": "Indisponible"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "blue"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-14": {
+        "kind": "Panel",
+        "spec": {
+          "id": 14,
+          "title": "Âge de la dernière réception",
+          "description": "La courbe nécessite des mesures horodatées de la fraîcheur de réception.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "calcs": []
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "suffix: s",
+                  "decimals": 0,
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "fillOpacity": 8,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "axisPlacement": "auto",
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "stacking": {
+                      "mode": "none",
+                      "group": "A"
+                    },
+                    "hideFrom": {
+                      "tooltip": false,
+                      "viz": false,
+                      "legend": false
+                    }
+                  },
+                  "noValue": "Instrumentation requise"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "blue"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-15": {
+        "kind": "Panel",
+        "spec": {
+          "id": 15,
+          "title": "Écarts de séquence et messages invalides",
+          "description": "La courbe nécessite les compteurs d’écarts de séquence et de messages invalides.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true,
+                  "calcs": []
+                },
+                "tooltip": {
+                  "mode": "multi",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "decimals": 0,
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "drawStyle": "line",
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "fillOpacity": 8,
+                    "showPoints": "never",
+                    "spanNulls": false,
+                    "axisPlacement": "auto",
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "stacking": {
+                      "mode": "none",
+                      "group": "A"
+                    },
+                    "hideFrom": {
+                      "tooltip": false,
+                      "viz": false,
+                      "legend": false
+                    }
+                  },
+                  "noValue": "Instrumentation requise"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "A"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "orange"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "B"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "mode": "fixed",
+                          "fixedColor": "orange"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-16": {
+        "kind": "Panel",
+        "spec": {
+          "id": 16,
+          "title": "Historique de réception MQTT",
+          "description": "La chronologie nécessite un historique des états de réception MQTT.",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "state-timeline",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "mergeValues": true,
+                "showValue": "auto",
+                "alignValue": "center",
+                "rowHeight": 0.8,
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "tooltip": {
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "thresholds"
+                  },
+                  "custom": {
+                    "lineWidth": 0,
+                    "fillOpacity": 85
+                  },
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "gray",
+                        "value": 0
+                      },
+                      {
+                        "color": "blue",
+                        "value": 1
+                      }
+                    ]
+                  },
+                  "noValue": "Instrumentation requise"
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "A"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "type": "value",
+                            "options": {
+                              "0": {
+                                "text": "INTERROMPUE",
+                                "color": "red",
+                                "index": 0
+                              },
+                              "1": {
+                                "text": "ACTIVE",
+                                "color": "green",
+                                "index": 1
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-17": {
+        "kind": "Panel",
+        "spec": {
+          "id": 17,
+          "title": "",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "text",
+            "version": "13.3.2",
+            "spec": {
+              "options": {
+                "code": {
+                  "language": "plaintext",
+                  "showLineNumbers": false,
+                  "showMiniMap": false
+                },
+                "content": "<div style=\"display:flex;flex-direction:column;justify-content:center;height:100%;text-align:center;\"><h3 style=\"margin:0;\">À raccorder au service d’acquisition</h3><p style=\"margin:4px 0 0;\">Les panneaux sans données attendent une sonde Mosquitto ou des métriques du service d’acquisition. Les compteurs MariaDB mesurent les enregistrements historisés.</p></div>",
+                "mode": "html"
+              },
+              "fieldConfig": {
+                "defaults": {},
                 "overrides": []
               }
             }
