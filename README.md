@@ -95,3 +95,183 @@ Dans Grafana, sélectionnez **Last 5 minutes** et un rafraîchissement de **5 s*
 ## Arrêt et persistance
 
 `docker compose stop` arrête les services et `docker compose start` les relance. Les fichiers MariaDB se trouvent dans `mariadb/data/`. Grafana conserve ses tableaux de bord et ses réglages dans le volume Docker `grafana_data`. Pour diagnostiquer un démarrage, utiliser `docker compose logs --tail=50 mariadb grafana`.
+
+
+
+
+## Installation de l'environnement Python
+
+Le script `mqtt_to_mariadb.py` assure la récupération des données publiées sur le broker MQTT et leur insertion dans la base de données MariaDB. Son exécution nécessite un environnement virtuel Python et l'installation des dépendances du projet.
+
+Depuis la racine du dépôt, créer et activer l'environnement virtuel :
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Mettre à jour `pip` et installer les dépendances référencées dans le fichier [`pythLibs.txt`](pythLibs.txt) :
+
+```bash
+python -m pip install --upgrade pip
+pip install -r pythLibs.txt
+```
+
+Si la création de l'environnement virtuel échoue sous Ubuntu, installer le paquet `python3-venv`.
+
+## Lancer le collecteur MQTT
+
+Avant de lancer le collecteur, vérifier que les conteneurs Mosquitto et MariaDB sont démarrés et que les paramètres de connexion renseignés dans le script [`mqtt_to_mariadb.py`](mqtt_to_mariadb.py) correspondent à la configuration de l'installation.
+
+Le script étant exécuté directement sur la machine hôte et non dans un conteneur, les paramètres `MQTT_HOST` et `DB_HOST` doivent pointer vers `127.0.0.1`, sous réserve que les ports correspondants soient exposés sur l'hôte.
+
+Activer l'environnement virtuel et lancer le script :
+
+```bash
+source .venv/bin/activate
+python mqtt_to_mariadb.py
+```
+
+**Le collecteur doit rester en cours d'exécution pour assurer l'acquisition et l'historisation des données.** Le démarrage des conteneurs Docker ne suffit pas à lancer le collecteur.
+
+## Configurer le démarrage automatique du collecteur
+
+Afin de rendre l'acquisition des données autonome, le collecteur MQTT peut être exécuté automatiquement au démarrage de la machine hôte à l'aide d'un service `systemd`.
+
+Le service démarre après Docker et redémarre automatiquement le script en cas d'arrêt de celui-ci.
+
+### 1. Créer le service systemd
+
+Créer le fichier suivant :
+
+```bash
+sudo nano /etc/systemd/system/mqtt-to-mariadb.service
+```
+
+Insérer la configuration ci-dessous :
+
+```ini
+[Unit]
+Description=MQTT to MariaDB ingestion service (Projet Michelin)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+User=leoba
+WorkingDirectory=/home/leoba/projetMichelin/projet_michelin
+ExecStart=/home/leoba/projetMichelin/projet_michelin/.venv/bin/python -u /home/leoba/projetMichelin/projet_michelin/mqtt_to_mariadb.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**Attention :** adapter le nom de l'utilisateur et les chemins d'accès à l'emplacement réel du projet sur la machine hôte.
+
+Vérifier également que les conteneurs Docker sont configurés pour redémarrer automatiquement. Le démarrage de Docker ne garantit pas que Mosquitto et MariaDB soient immédiatement disponibles.
+
+### 2. Activer le service
+
+Recharger la configuration de `systemd`, activer le démarrage automatique et lancer immédiatement le service :
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now mqtt-to-mariadb.service
+```
+
+Vérifier que le service est activé et en cours d'exécution :
+
+```bash
+systemctl is-enabled mqtt-to-mariadb.service
+systemctl is-active mqtt-to-mariadb.service
+```
+
+Les résultats attendus sont respectivement `enabled` et `active`.
+
+### 3. Vérifier le fonctionnement du service
+
+Consulter l'état du service :
+
+```bash
+sudo systemctl status mqtt-to-mariadb.service
+```
+
+Afficher les dernières lignes du journal :
+
+```bash
+sudo journalctl -u mqtt-to-mariadb.service -n 20 --no-pager
+```
+
+Pour suivre les journaux en temps réel :
+
+```bash
+sudo journalctl -u mqtt-to-mariadb.service -f
+```
+
+Vérifier que le collecteur se connecte correctement au broker MQTT et à MariaDB, sans erreur ni redémarrage successif.
+
+## Tester la chaîne d'acquisition MQTT
+
+Afin de vérifier le fonctionnement de la chaîne d'acquisition indépendamment de l'ESP32, publier une valeur fictive sur un topic MQTT référencé dans la table `Variables`.
+
+```bash
+docker exec mosquitto mosquitto_pub \
+    -h localhost \
+    -p 1883 \
+    -u admin \
+    -P "MOT_DE_PASSE_MQTT" \
+    -t "insa/lyon/ge_isip/banc_01/tensiometre/mesures/tension_fil" \
+    -m "21.5"
+```
+
+Vérifier ensuite l'insertion de la mesure dans MariaDB :
+
+```bash
+docker exec -it mariadb mariadb -u ISIP -p enrouleur_michelin
+```
+
+```sql
+SELECT Id, Id_variable, valeur, timestamp
+FROM Historique
+ORDER BY Id DESC
+LIMIT 3;
+```
+
+La valeur `21.5` doit apparaître dans la table `Historique`, associée à la variable correspondante et à son horodatage.
+
+Cette manipulation permet de vérifier la chaîne d'acquisition suivante :
+
+```mermaid
+flowchart LR
+    A[Publication MQTT] --> B[Mosquitto]
+    B --> C[Collecteur Python]
+    C --> D[(MariaDB)]
+    D --> E[Grafana]
+```
+
+La visualisation dans Grafana nécessite un panneau configuré pour interroger la variable correspondante dans MariaDB.
+
+## Gestion du service d'acquisition
+
+| Action | Commande |
+|---|---|
+| Démarrer le collecteur | `sudo systemctl start mqtt-to-mariadb.service` |
+| Arrêter le collecteur | `sudo systemctl stop mqtt-to-mariadb.service` |
+| Redémarrer le collecteur | `sudo systemctl restart mqtt-to-mariadb.service` |
+| Consulter son état | `sudo systemctl status mqtt-to-mariadb.service` |
+| Consulter les journaux | `sudo journalctl -u mqtt-to-mariadb.service -f` |
+| Désactiver le démarrage automatique et arrêter le service | `sudo systemctl disable --now mqtt-to-mariadb.service` |
+
+Après toute modification du script Python, redémarrer le service pour prendre en compte les changements.
+
+Ne pas exécuter simultanément le collecteur manuellement et via `systemd`, afin d'éviter une éventuelle double insertion des mesures.
+
+## Précautions de configuration
+
+Les identifiants et mots de passe utilisés doivent correspondre à ceux définis lors de l'installation. Les mots de passe ne doivent pas être enregistrés dans le README ni versionnés dans le dépôt Git.
+
+Les fichiers `.env` et le répertoire `.venv/` doivent être exclus du versionnement à l'aide du fichier `.gitignore`.
